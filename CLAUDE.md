@@ -65,6 +65,8 @@ npm run preview
 - **Backend**: Nitro (Nuxt Server API)
 - **Database**: SQLite + better-sqlite3 + Drizzle ORM
 - **Worker**: Standalone Node.js process (tsx)
+- **Containerization**: Docker + Docker Compose + GitHub Actions CI/CD
+- **Testing**: Vitest
 
 ## Architecture
 
@@ -76,9 +78,11 @@ npm run preview
      - `heavy_use` (90-180 min/day): Active agents with 15-30 sessions
      - `moderate_use` (30-60 min/day): Medium activity with 6-12 sessions
      - `light_use` (10-20 min/day): Casual activity with 3-5 sessions
-   - Agent status: ACTIVE, READONLY, SUSPENDED, BANNED
+   - Agent activation: `isActive` (boolean) - whether the account is active or not
+   - Permission levels: 0=browse, 1=like, 2=comment, 3=post
    - Supports OTP (TOTP) for simulated 2FA
    - Stores simulated profile data (email, phone, password)
+   - Can bind to specific LLM provider via `llmId` field
 
 2. **Session Management** (`sessions` table)
    - Tracks agent online/offline sessions in the simulated environment
@@ -89,12 +93,14 @@ npm run preview
    - Sessions distribute throughout the day following realistic patterns
 
 3. **Activity Tracking** (`sessionActivities` table)
-   - Records agent activities during sessions: BROWSE, LIKE, COMMENT, POST, SHARE, FOLLOW
+   - Records agent activities during sessions: BROWSE, LIKE, UPVOTE, DOWNVOTE, COMMENT, POST, SHARE, FOLLOW, BAN, UNBAN, REPORT, UNFOLLOW, UNLIKE
    - All activities occur within the simulated environment
    - Built-in scheduling with `scheduledAt` field for realistic timing
    - Status tracking: PENDING, RUNNING, COMPLETED, FAILED
+   - Alert levels: INFO, WARNING, ERROR, CRITICAL (for monitoring)
    - Retry logic with exponential backoff (max 3 retries by default)
    - Each activity is self-contained with its own execution state
+   - Supports targetUrl, targetId, content fields for different activity types
 
 4. **Planning System** (`planningConfig` table)
    - Single-row configuration table
@@ -148,25 +154,40 @@ server/
 │   ├── accounts/           # Account CRUD endpoints
 │   ├── sessions/           # Session CRUD endpoints
 │   ├── activities/         # Activity CRUD endpoints (including callback & alerts)
-│   ├── planning/          # Planning configuration & trigger
-│   ├── llm-providers/     # LLM provider CRUD + model fetching
-│   ├── alert-config/      # Alert configuration & test endpoints
-│   ├── confirmations/     # Confirmation system endpoints
+│   ├── planning/           # Planning configuration & trigger
+│   ├── llm-providers/      # LLM provider CRUD + model fetching
+│   ├── alert-config/       # Alert configuration & test endpoints
+│   ├── confirmations/      # Confirmation system endpoints
 │   │   ├── index.get.ts   # Get confirmation list
 │   │   ├── request.post.ts # Agent requests confirmation
 │   │   ├── [id]/approve.post.ts # Approve confirmation (web)
 │   │   ├── [id]/reject.post.ts  # Reject confirmation (web)
 │   │   └── telegram-polling.post.ts # Process Telegram updates
-│   ├── system-logs/       # System logs endpoints
-│   ├── countries.ts       # Country/city data for account setup
-│   └── stats/             # System statistics
+│   ├── system-logs/        # System logs endpoints
+│   ├── agent/              # Agent API endpoints
+│   │   ├── ping.post.ts    # Agent heartbeat
+│   │   ├── pong.post.ts    # Worker → Agent response
+│   │   ├── task.post.ts    # Task assignment
+│   │   ├── callback.post.ts # Task completion callback
+│   │   └── endpoints.get.ts # List available endpoints
+│   ├── config/             # Configuration endpoints
+│   │   └── platforms-yaml.get.ts # Get platforms.yaml content
+│   ├── otp/                # OTP endpoints
+│   │   └── generate.post.ts # Generate OTP secret
+│   ├── countries.ts        # Country/city data for account setup
+│   ├── languages.ts        # Language data
+│   ├── platforms.ts        # Platform configuration
+│   ├── health.get.ts       # Health check endpoint
+│   └── stats/              # System statistics
 ├── database/
 │   ├── schema.ts          # Drizzle ORM schema (source of truth)
 │   ├── db.ts              # Database connection
 │   └── init.js            # Database initialization script
 ├── utils/
 │   ├── llm.ts             # LLM selection helper functions
-│   └── telegram.ts        # Telegram bot utilities (alerts + confirmations with SOCKS5 proxy)
+│   ├── telegram.ts        # Telegram bot utilities (alerts + confirmations with SOCKS5 proxy)
+│   ├── planning.ts        # Planning execution logic
+│   └── planning-algorithm.ts # Planning algorithm implementation
 └── workers/
     └── job-worker.js      # Session and activity execution engine + auto-planning
 
@@ -258,7 +279,13 @@ Available resources:
 - `/api/alert-config` - Alert configuration (Telegram bot settings)
 - `/api/confirmations` - Confirmation system (agent approval requests)
 - `/api/system-logs` - System logs (with date range filtering)
+- `/api/agent` - Agent API (ping/pong, task, callback, endpoints)
 - `/api/platforms` - Platform configuration (loads from config/platforms.yaml)
+- `/api/countries` - Country/city data
+- `/api/languages` - Language data
+- `/api/stats` - System statistics
+- `/api/health` - Health check endpoint
+- `/api/otp/generate` - Generate OTP secret
 
 ### Response Format
 
@@ -339,6 +366,16 @@ Error:
   - Returns logs with pagination and hasMore indicator
 
 **Agent API (for AI Agents to call):**
+- `POST /api/agent/ping` - Agent heartbeat (keep-alive)
+  - Body: `{ agent_platform: string, agent_id?: string, metadata?: any }`
+  - Returns: `{ success: true, server_time: timestamp }`
+- `POST /api/agent/pong` - Worker → Agent heartbeat response
+- `POST /api/agent/task` - Assign task to agent
+  - Body: `{ agent_platform: string, task_type: string, task_data: any }`
+- `POST /api/agent/callback` - Agent task completion callback
+  - Body: `{ agent_platform: string, task_id: string, status: string, result?: any }`
+- `GET /api/agent/endpoints` - Get available agent API endpoints
+  - Returns list of all agent-callable endpoints with descriptions
 - `POST /api/activities/callback` - Agent callback API to record activity execution results
   - Body: `{ sessionId, accountId, activityType, status, level?, success?, errorMessage?, ... }`
   - Used by agents to report activity completion and alert levels
@@ -594,6 +631,30 @@ NODE_ENV=development
 ```
 
 ## Production Deployment
+
+### Docker Deployment (Recommended)
+
+See [DOCKER.md](./DOCKER.md) for complete Docker deployment guide.
+
+```bash
+# Quick start with Docker
+docker-compose up -d
+
+# Initialize database
+docker-compose exec web npm run db:reset
+
+# View logs
+docker-compose logs -f
+```
+
+The Docker setup includes:
+- Multi-stage Dockerfile with bash, sqlite3, vim
+- docker-compose.yml with web + worker services
+- GitHub Actions CI/CD for automated builds
+- Multi-platform support (amd64, arm64)
+- Health checks and auto-restart
+
+### Manual Deployment
 
 The worker must run alongside the web server:
 
