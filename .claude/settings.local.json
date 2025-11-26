@@ -14,7 +14,8 @@
       "Bash(npm uninstall:*)",
       "Bash($null)",
       "Bash(test:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git commit:*)"
     ],
     "deny": [],
     "ask": []
