@@ -1,0 +1,19 @@
+<svg width="120" height="32" viewBox="0 0 120 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Co- part -->
+  <text x="0" y="24" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="white">Co-</text>
+
+  <!-- munity part with community icon -->
+  <g transform="translate(38, 0)">
+    <!-- Three connected circles representing community -->
+    <circle cx="6" cy="8" r="3" fill="#3498db"/>
+    <circle cx="14" cy="8" r="3" fill="#3498db"/>
+    <circle cx="10" cy="16" r="3" fill="#3498db"/>
+
+    <!-- Connecting lines -->
+    <line x1="6" y1="8" x2="10" y2="16" stroke="#3498db" stroke-width="1.5"/>
+    <line x1="14" y1="8" x2="10" y2="16" stroke="#3498db" stroke-width="1.5"/>
+    <line x1="6" y1="8" x2="14" y2="8" stroke="#3498db" stroke-width="1.5"/>
+  </g>
+
+  <text x="58" y="24" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="white">munity</text>
+</svg>

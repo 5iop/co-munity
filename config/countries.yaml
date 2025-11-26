@@ -1,0 +1,220 @@
+# 支持的国家和语言配置
+# 此文件定义账号管理系统中可用的国家和语言
+# 国家名称必须与 country-state-city 库完全匹配
+#
+# 要启用更多国家：
+# 1. 从 country-state-city 库中找到准确的国家名称
+# 2. 将其添加到下面的 enabled_countries 列表中
+#
+# 当前已启用的国家（10 个）：
+
+enabled_countries:
+  - Singapore          # 新加坡
+  - Australia          # 澳大利亚
+  - United Kingdom     # 英国
+  - United States      # 美国
+  - Canada             # 加拿大
+  - Germany            # 德国
+  - France             # 法国
+  - Poland             # 波兰
+  - Finland            # 芬兰
+  - Bulgaria           # 保加利亚
+
+# ============================================================
+# 额外国家（取消注释以启用）
+# ============================================================
+
+# # 亚太地区
+# disabled_countries:
+#   - Japan              # 日本
+#   - South Korea        # 韩国
+#   - India              # 印度
+#   - Malaysia           # 马来西亚
+#   - Thailand           # 泰国
+#   - Vietnam            # 越南
+#   - Indonesia          # 印度尼西亚
+#   - Philippines        # 菲律宾
+#   - New Zealand        # 新西兰
+#
+# # 欧洲地区
+#   - Spain              # 西班牙
+#   - Italy              # 意大利
+#   - Netherlands        # 荷兰
+#   - Belgium            # 比利时
+#   - Switzerland        # 瑞士
+#   - Austria            # 奥地利
+#   - Sweden             # 瑞典
+#   - Norway             # 挪威
+#   - Denmark            # 丹麦
+#   - Portugal           # 葡萄牙
+#   - Ireland            # 爱尔兰
+#   - Greece             # 希腊
+#   - Czech Republic     # 捷克
+#   - Hungary            # 匈牙利
+#   - Romania            # 罗马尼亚
+#
+# # 美洲地区
+#   - Mexico             # 墨西哥
+#   - Brazil             # 巴西
+#   - Argentina          # 阿根廷
+#   - Chile              # 智利
+#   - Colombia           # 哥伦比亚
+#
+# # 中东和非洲地区
+#   - United Arab Emirates  # 阿联酋
+#   - Saudi Arabia       # 沙特阿拉伯
+#   - Israel             # 以色列
+#   - Turkey             # 土耳其
+#   - South Africa       # 南非
+#   - Egypt              # 埃及
+#
+# # 中国地区
+#   - China              # 中国
+#   - Hong Kong          # 香港
+#   - Taiwan             # 台湾
+#   - Macau              # 澳门
+
+# ============================================================
+# 支持的语言配置（带地区变体）
+# ============================================================
+# 格式说明：
+# - code: 语言代码（如 zh_SG, en_US）
+# - name: 显示名称
+# - language: 语言名称
+# - region: 地区名称
+
+enabled_languages:
+  # 中文变体
+  - code: zh_SG
+    name: 简体中文（新加坡）
+    language: Chinese
+    region: Singapore
+
+  - code: zh_CN
+    name: 简体中文（中国）
+    language: Chinese
+    region: China
+
+  - code: zh_HK
+    name: 繁体中文（香港）
+    language: Chinese
+    region: Hong Kong
+
+  - code: zh_TW
+    name: 繁体中文（台湾）
+    language: Chinese
+    region: Taiwan
+
+  # 英语变体
+  - code: en_US
+    name: English (United States)
+    language: English
+    region: United States
+
+  - code: en_GB
+    name: English (United Kingdom)
+    language: English
+    region: United Kingdom
+
+  - code: en_AU
+    name: English (Australia)
+    language: English
+    region: Australia
+
+  - code: en_CA
+    name: English (Canada)
+    language: English
+    region: Canada
+
+  - code: en_SG
+    name: English (Singapore)
+    language: English
+    region: Singapore
+
+  # 其他欧洲语言
+  - code: de_DE
+    name: Deutsch (Deutschland)
+    language: German
+    region: Germany
+
+  - code: fr_FR
+    name: Français (France)
+    language: French
+    region: France
+
+  - code: es_ES
+    name: Español (España)
+    language: Spanish
+    region: Spain
+
+  - code: it_IT
+    name: Italiano (Italia)
+    language: Italian
+    region: Italy
+
+  - code: pl_PL
+    name: Polski (Polska)
+    language: Polish
+    region: Poland
+
+  - code: fi_FI
+    name: Suomi (Suomi)
+    language: Finnish
+    region: Finland
+
+  - code: bg_BG
+    name: Български (България)
+    language: Bulgarian
+    region: Bulgaria
+
+# ============================================================
+# 额外语言（取消注释以启用）
+# ============================================================
+
+# disabled_languages:
+#   # 亚洲语言
+#   - code: ja_JP
+#     name: 日本語（日本）
+#     language: Japanese
+#     region: Japan
+#
+#   - code: ko_KR
+#     name: 한국어 (대한민국)
+#     language: Korean
+#     region: South Korea
+#
+#   - code: th_TH
+#     name: ไทย (ประเทศไทย)
+#     language: Thai
+#     region: Thailand
+#
+#   - code: vi_VN
+#     name: Tiếng Việt (Việt Nam)
+#     language: Vietnamese
+#     region: Vietnam
+#
+#   # 其他欧洲语言
+#   - code: nl_NL
+#     name: Nederlands (Nederland)
+#     language: Dutch
+#     region: Netherlands
+#
+#   - code: pt_PT
+#     name: Português (Portugal)
+#     language: Portuguese
+#     region: Portugal
+#
+#   - code: sv_SE
+#     name: Svenska (Sverige)
+#     language: Swedish
+#     region: Sweden
+#
+#   - code: no_NO
+#     name: Norsk (Norge)
+#     language: Norwegian
+#     region: Norway
+#
+#   - code: da_DK
+#     name: Dansk (Danmark)
+#     language: Danish
+#     region: Denmark
